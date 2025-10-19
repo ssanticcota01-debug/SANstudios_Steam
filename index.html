@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stelenium</title>
+    <link rel="icon" href="https://host.stelenium.cloud/download/1759696949223-965907796.ico" type="image/x-icon" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #000;
+            color: #fff;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image: linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .navbar-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .navbar-desktop {
+            position: relative;
+            z-index: 60;
+            margin: 0 auto;
+            display: none;
+            width: 100%;
+            max-width: 1280px;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            background: transparent;
+            padding: 0.75rem 2rem;
+            box-sizing: border-box;
+        }
+
+        .navbar-mobile {
+            position: relative;
+            z-index: 50;
+            margin: 0 auto;
+            display: flex;
+            width: 100%;
+            box-sizing: border-box;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            background: transparent;
+            padding: 0.75rem 1rem;
+        }
+
+        .navbar-mobile-content {
+            display: flex;
+            width: 100%;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .navbar-mobile-links {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            padding-top: 1rem;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .navbar-mobile-links.show {
+            display: flex;
+        }
+
+        .navbar-logo {
+            position: relative;
+            z-index: 20;
+            margin-right: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 0.5rem;
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: normal;
+            color: #fff;
+        }
+
+        .navbar-logo img {
+            width: 40px;
+            height: 40px;
+        }
+
+        .navbar-logo span {
+            font-weight: 500;
+            color: #fff;
+        }
+
+        .navbar-links {
+            position: absolute;
+            inset: 0;
+            display: none;
+            flex: 1;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .navbar-link {
+            position: relative;
+            padding: 0.5rem 1rem;
+            color: #a1a1aa;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-link span {
+            position: relative;
+            z-index: 20;
+        }
+
+        .navbar-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: #4a5bf5;
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+
+        .navbar-link.active::after {
+            width: 80%;
+        }
+
+        .navbar-link.active {
+            color: #fff;
+        }
+
+        .hamburger-menu {
+            color: #fff;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        .navbar-user {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .login-button {
+            padding: 0.5rem 1rem;
+            border-radius: 0.25rem;
+            font-weight: 700;
+            font-size: 0.875rem;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: inline-block;
+            text-align: center;
+            background: #fff;
+            color: #000;
+            border: none;
+            box-shadow: 0 2px 8px rgba(255, 255, 255, 0.1);
+        }
+
+        .login-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 255, 255, 0.2);
+        }
+
+        .user-profile-wrapper {
+            position: relative;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 240px;
+            height: 48px;
+            overflow: hidden;
+        }
+
+        .user-profile:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-0.5px);
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .user-avatar-fallback {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #4a5bf5, #3a4be5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            text-align: left;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #fff;
+        }
+
+        .user-email {
+            font-size: 12px;
+            color: #a1a1aa;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-dropdown-icon {
+            width: 16px;
+            height: 16px;
+            transition: transform 0.2s;
+            flex-shrink: 0;
+            color: #a1a1aa;
+        }
+
+        .user-profile:hover .user-dropdown-icon {
+            transform: translateY(1px);
+        }
+
+        .user-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            background: rgba(17, 17, 17, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 8px 0;
+            min-width: 200px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            display: none;
+            backdrop-filter: blur(2px);
+        }
+
+        .user-dropdown.show {
+            display: block;
+        }
+
+        .user-dropdown-item {
+            padding: 10px 16px;
+            color: #fff;
+            text-decoration: none;
+            display: block;
+            transition: background 0.2s;
+            font-size: 14px;
+        }
+
+        .user-dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        @media (min-width: 1024px) {
+            .navbar-desktop {
+                display: flex;
+            }
+            .navbar-mobile {
+                display: none;
+            }
+            .navbar-links {
+                display: flex;
+            }
+        }
+
+        main {
+            position: relative;
+            flex: 1;
+            padding-top: 68px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .page-section {
+            display: none;
+            width: 100%;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            overflow-y: auto;
+            box-sizing: border-box;
+            flex-grow: 1;
+        }
+
+        .page-section.active {
+            display: flex;
+            opacity: 1;
+            flex-direction: column;
+        }
+
+        .hero,
+        .web-app,
+        .discord-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            box-sizing: border-box;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin: 1rem 0;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+        }
+
+        .hero p {
+            font-size: 1.4rem;
+            color: #999;
+            max-width: 580px;
+            margin: 0 auto 3rem;
+            line-height: 1.6;
+        }
+
+        .cta-button {
+            background: #fff;
+            color: #000;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 8px;
+            border: none;
+            padding: 18px 44px;
+            display: inline-block;
+            transition: all 0.2s;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(255, 255, 255, 0.1);
+        }
+
+        .cta-button-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .cta-button-subtitle {
+            font-size: 0.8rem;
+            color: #777;
+        }
+
+        .cta-button:hover {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 255, 255, 0.15);
+        }
+
+        .web-app-title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #fff;
+            letter-spacing: -0.02em;
+        }
+
+        .web-app-subtitle {
+            font-size: 1.2rem;
+            color: #999;
+            max-width: 600px;
+            margin: 0 auto 1.5rem;
+            line-height: 1.6;
+        }
+
+        .web-app-helptext {
+            font-size: 0.9rem;
+            color: #777;
+            max-width: 600px;
+            margin: 0 auto 3rem;
+        }
+
+        .web-app-form {
+            display: flex;
+            flex-direction: row;
+            gap: 1.5rem;
+            width: 100%;
+            max-width: 700px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .web-app-input {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(2px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 1.25rem 1.5rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            outline: none;
+            transition: all 0.3s;
+            flex: 1;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .web-app-input:focus {
+            border-color: #4a5bf5;
+            box-shadow: 0 0 0 3px rgba(74, 91, 245, 0.2);
+        }
+
+        .web-app-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .web-app-button {
+            background: transparent;
+            color: #fff;
+            border: 1px solid #4a5bf5;
+            padding: 1.25rem 2rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 20px rgba(74, 91, 245, 0.2);
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            min-height: 70px;
+        }
+
+        .web-app-button:hover {
+            background: rgba(74, 91, 245, 0.1);
+            border-color: #6b7ff5;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(74, 91, 245, 0.3);
+        }
+
+        .web-app-button:disabled {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.5);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .discord-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(2px);
+            border-radius: 20px;
+            padding: 2.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+            transition: box-shadow 0.3s;
+        }
+
+        .discord-card:hover {
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .discord-icon {
+            width: 60px;
+            height: 60px;
+            margin-bottom: 0.2rem;
+            color: #fff;
+        }
+
+        .discord-server-info {
+            margin-bottom: 1.5rem;
+        }
+
+        .discord-server-name {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #fff;
+        }
+
+        .discord-server-stats {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .discord-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .discord-stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #5865F2;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .discord-stat-label {
+            font-size: 0.9rem;
+            color: #999;
+        }
+
+        .discord-server-desc {
+            font-size: 1rem;
+            color: #ccc;
+            max-width: 500px;
+            line-height: 1.5;
+        }
+
+        .discord-join-button {
+            background: transparent;
+            color: #fff;
+            border: 2px solid #fff;
+            padding: 1rem 2.5rem;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: none;
+        }
+
+        .discord-join-button:hover {
+            background: #fff;
+            color: #000;
+            box-shadow: 0 7px 20px rgba(255, 255, 255, 0.2);
+        }
+
+        .discord-join-button svg {
+            transition: fill 0.3s;
+        }
+
+        .discord-join-button:hover svg {
+            fill: #000;
+        }
+
+        .notification-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .notification {
+            background: rgba(17, 17, 17, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 16px 20px;
+            min-width: 300px;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateX(120%);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .notification.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .notification.success {
+            border-left: 4px solid #4ade80;
+        }
+
+        .notification.error {
+            border-left: 4px solid #f87171;
+        }
+
+        .notification-icon {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 4px;
+            color: #fff;
+        }
+
+        .notification-message {
+            font-size: 13px;
+            color: #ccc;
+            line-height: 1.4;
+        }
+
+        .notification-close {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+            flex-shrink: 0;
+        }
+
+        .notification-close:hover {
+            opacity: 1;
+        }
+
+        footer {
+            text-align: center;
+            color: #555;
+            font-size: 0.9rem;
+            padding: 1.5rem 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.8);
+            width: 100%;
+            flex-shrink: 0;
+        }
+
+        footer a {
+            color: #888;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        footer a:hover {
+            color: #4a5bf5;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: rgba(17, 17, 17, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2.5rem;
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            transform: scale(0.9);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .modal.show .modal-content {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .modal-content::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, rgba(0, 0, 0, 0) 70%);
+            z-index: -1;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 32px;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.05);
+            border: none;
+            border-radius: 50%;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: rotate(90deg);
+        }
+
+        .modal-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 1.5rem;
+            background: linear-gradient(135deg, #4a5bf5, #3a4be5);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 20px rgba(74, 91, 245, 0.3);
+        }
+
+        .modal-icon svg {
+            width: 32px;
+            height: 32px;
+            color: #fff;
+        }
+
+        .modal-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #fff;
+        }
+
+        .modal-message {
+            color: #ccc;
+            margin-bottom: 2rem;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .modal-button {
+            padding: 0.75rem 2rem;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .modal-button-primary {
+            background: linear-gradient(135deg, #4a5bf5, #3a4be5);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(74, 91, 245, 0.3);
+        }
+
+        .modal-button-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(74, 91, 245, 0.4);
+        }
+
+        .modal-button-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-button-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-button svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        @media (max-width: 1024px) {
+            main {
+                padding-top: 64px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1,
+            .web-app-title {
+                font-size: 2.5rem;
+            }
+            .web-app-form {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+            .web-app-input,
+            .web-app-button {
+                width: 100%;
+                max-width: 100%;
+            }
+            .discord-server-stats {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .notification-container {
+                bottom: 10px;
+                right: 10px;
+                left: 10px;
+            }
+            .notification {
+                min-width: auto;
+                max-width: none;
+            }
+            .modal-content {
+                padding: 2rem;
+            }
+            .modal-buttons {
+                flex-direction: column;
+            }
+            .modal-button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body class="dark">
+    <div class="navbar-wrapper">
+        <div class="navbar-desktop">
+            <a href="#inicio" class="navbar-logo">
+                <img src="https://host.stelenium.cloud/download/1759696949223-965907796.ico" alt="logo">
+                <span>Stelenium</span>
+            </a>
+            <div class="navbar-links">
+                <a class="navbar-link active" href="#inicio"><span>Home</span></a>
+                <a class="navbar-link" href="#web"><span>Web</span></a>
+                <a class="navbar-link" href="#discord"><span>Discord</span></a>
+            </div>
+            <div class="navbar-user" id="user-info-container-desktop"></div>
+        </div>
+
+        <div class="navbar-mobile">
+            <div class="navbar-mobile-content">
+                <a href="#inicio" class="navbar-logo">
+                    <img src="https://host.stelenium.cloud/download/1759696949223-965907796.ico" alt="logo">
+                    <span>Stelenium</span>
+                </a>
+                <svg class="hamburger-menu" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 6l16 0"></path>
+                    <path d="M4 12l16 0"></path>
+                    <path d="M4 18l16 0"></path>
+                </svg>
+            </div>
+            <div class="navbar-mobile-links">
+                <a class="navbar-link active" href="#inicio"><span>Home</span></a>
+                <a class="navbar-link" href="#web"><span>Web</span></a>
+                <a class="navbar-link" href="#discord"><span>Discord</span></a>
+                <div class="navbar-user" id="user-info-container-mobile"></div>
+            </div>
+        </div>
+    </div>
+
+    <main>
+        <section class="page-section active" id="inicio-page">
+            <div class="hero container">
+                <h1>Automatize Manifest & Lua</h1>
+                <p>Automação inteligente para Manifest e Lua. Gestão simplificada, segura e rápida.</p>
+                <div class="cta-button-wrapper">
+                    <a href="#" class="cta-button" id="hero-download-btn">Baixar Stelenium</a>
+                    <span class="cta-button-subtitle">Disponível para Windows</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="page-section" id="web-page">
+            <div class="web-app">
+                <h2 class="web-app-title">Stelenium Web</h2>
+                <p class="web-app-subtitle">Baixe manifest de qualquer jogo direto do navegador - rápido, seguro e fácil.</p>
+                <p class="web-app-helptext">É necessário fazer login com o Discord para utilizar esta função.</p>
+                <div class="web-app-form">
+                    <input type="text" class="web-app-input" id="appid-input" placeholder="Digite o AppID do jogo" autocomplete="off">
+                    <button class="web-app-button" id="download-manifest-btn">
+                        <span>Baixar Manifest</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="page-section" id="discord-page">
+            <div class="discord-section">
+                <div class="discord-card">
+                    <svg class="discord-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 71 55" fill="currentColor"><path d="M60.1045 4.8978C55.5792 2.8214 50.7265 1.2916 45.6527 0.41542C45.5603 0.39851 45.468 0.440769 45.4204 0.525289C44.7963 1.6353 44.105 3.0834 43.6209 4.2216C38.1637 3.4046 32.7345 3.4046 27.3892 4.2216C26.905 3.0581 26.1886 1.6353 25.5617 0.525289C25.5141 0.443589 25.4218 0.40133 25.3294 0.41542C20.2584 1.2888 15.4057 2.8186 10.8776 4.8978C10.8384 4.9147 10.8048 4.9429 10.7825 4.9795C1.57795 18.7309 -0.943561 32.1443 0.293408 45.3914C0.299005 45.4562 0.335386 45.5182 0.385761 45.5576C6.45866 50.0174 12.3413 52.7249 18.1147 54.5195C18.2071 54.5477 18.305 54.5139 18.3638 54.4378C19.7295 52.5728 20.9469 50.6063 21.9907 48.5383C22.0523 48.4172 21.9935 48.2735 21.8676 48.2256C19.9366 47.4931 18.0979 46.6 16.3292 45.5858C16.1893 45.5041 16.1781 45.304 16.3068 45.2082C16.679 44.9293 17.0513 44.6391 17.4067 44.3461C17.471 44.2926 17.5606 44.2813 17.6362 44.3151C29.2558 49.6202 41.8354 49.6202 53.3179 44.3151C53.3935 44.2785 53.4831 44.2898 53.5502 44.3433C53.9057 44.6363 54.2779 44.9293 54.6529 45.2082C54.7816 45.304 54.7732 45.5041 54.6333 45.5858C52.8646 46.6197 51.0259 47.4931 49.0921 48.2228C48.9662 48.2707 48.9102 48.4172 48.9718 48.5383C50.038 50.6034 51.2554 52.5699 52.5959 54.435C52.6519 54.5139 52.7526 54.5477 52.845 54.5195C58.6464 52.7249 64.529 50.0174 70.6019 45.5576C70.6551 45.5182 70.6887 45.459 70.6943 45.3942C72.1747 30.0791 68.2147 16.7757 60.1968 4.9823C60.1772 4.9429 60.1437 4.9147 60.1045 4.8978ZM23.7259 37.3253C20.2276 37.3253 17.3451 34.1136 17.3451 30.1693C17.3451 26.225 20.1717 23.0133 23.7259 23.0133C27.308 23.0133 30.1626 26.2532 30.1066 30.1693C30.1066 34.1136 27.28 37.3253 23.7259 37.3253ZM47.3178 37.3253C43.8196 37.3253 40.9371 34.1136 40.9371 30.1693C40.9371 26.225 43.7636 23.0133 47.3178 23.0133C50.9 23.0133 53.7545 26.2532 53.6986 30.1693C53.6986 34.1136 50.9 37.3253 47.3178 37.3253Z"/></svg>
+                    <div class="discord-server-info">
+                        <h3 class="discord-server-name">Stelenium</h3>
+                        <div class="discord-server-stats">
+                            <div class="discord-stat">
+                                <div class="discord-stat-value" id="total-members">...</div>
+                                <div class="discord-stat-label">Membros</div>
+                            </div>
+                            <div class="discord-stat">
+                                <div class="discord-stat-value" id="online-members">...</div>
+                                <div class="discord-stat-label">Online</div>
+                            </div>
+                        </div>
+                        <p class="discord-server-desc">Junte-se para obter suporte, compartilhar conhecimento e ficar por dentro das novidades.</p>
+                    </div>
+                    <button class="discord-join-button" id="join-discord-btn">
+                        <svg width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 71 55" fill="currentColor"><path d="M60.1045 4.8978C55.5792 2.8214 50.7265 1.2916 45.6527 0.41542C45.5603 0.39851 45.468 0.440769 45.4204 0.525289C44.7963 1.6353 44.105 3.0834 43.6209 4.2216C38.1637 3.4046 32.7345 3.4046 27.3892 4.2216C26.905 3.0581 26.1886 1.6353 25.5617 0.525289C25.5141 0.443589 25.4218 0.40133 25.3294 0.41542C20.2584 1.2888 15.4057 2.8186 10.8776 4.8978C10.8384 4.9147 10.8048 4.9429 10.7825 4.9795C1.57795 18.7309 -0.943561 32.1443 0.293408 45.3914C0.299005 45.4562 0.335386 45.5182 0.385761 45.5576C6.45866 50.0174 12.3413 52.7249 18.1147 54.5195C18.2071 54.5477 18.305 54.5139 18.3638 54.4378C19.7295 52.5728 20.9469 50.6063 21.9907 48.5383C22.0523 48.4172 21.9935 48.2735 21.8676 48.2256C19.9366 47.4931 18.0979 46.6 16.3292 45.5858C16.1893 45.5041 16.1781 45.304 16.3068 45.2082C16.679 44.9293 17.0513 44.6391 17.4067 44.3461C17.471 44.2926 17.5606 44.2813 17.6362 44.3151C29.2558 49.6202 41.8354 49.6202 53.3179 44.3151C53.3935 44.2785 53.4831 44.2898 53.5502 44.3433C53.9057 44.6363 54.2779 44.9293 54.6529 45.2082C54.7816 45.304 54.7732 45.5041 54.6333 45.5858C52.8646 46.6197 51.0259 47.4931 49.0921 48.2228C48.9662 48.2707 48.9102 48.4172 48.9718 48.5383C50.038 50.6034 51.2554 52.5699 52.5959 54.435C52.6519 54.5139 52.7526 54.5477 52.845 54.5195C58.6464 52.7249 64.529 50.0174 70.6019 45.5576C70.6551 45.5182 70.6887 45.459 70.6943 45.3942C72.1747 30.0791 68.2147 16.7757 60.1968 4.9823C60.1772 4.9429 60.1437 4.9147 60.1045 4.8978ZM23.7259 37.3253C20.2276 37.3253 17.3451 34.1136 17.3451 30.1693C17.3451 26.225 20.1717 23.0133 23.7259 23.0133C27.308 23.0133 30.1626 26.2532 30.1066 30.1693C30.1066 34.1136 27.28 37.3253 23.7259 37.3253ZM47.3178 37.3253C43.8196 37.3253 40.9371 34.1136 40.9371 30.1693C40.9371 26.225 43.7636 23.0133 47.3178 23.0133C50.9 23.0133 53.7545 26.2532 53.6986 30.1693C53.6986 34.1136 50.9 37.3253 47.3178 37.3253Z"/></svg>
+                        Entrar na Comunidade
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="footer">
+        © 2025 Stelenium | <a href="https://discord.gg/WseD5s8d" target="_blank" rel="noopener noreferrer">Junte-se à nossa comunidade</a>
+    </footer>
+
+    <div class="notification-container" id="notification-container"></div>
+
+    <div class="modal" id="login-modal">
+        <div class="modal-content">
+            <button class="modal-close" id="modal-close" aria-label="Fechar modal">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+            </button>
+            <div class="modal-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+            </div>
+            <div class="modal-title">Termos e Serviços</div>
+            <div class="modal-message" style="max-height: 300px; overflow-y: auto; text-align: left; padding: 1rem; background: rgba(0,0,0,0.3); border-radius: 8px; margin-bottom: 1.5rem;">
+                <h4 style="margin-top: 0; color: #4a5bf5;">Termos de Uso - SANstudios</h4>
+                <p style="font-size: 0.9rem; line-height: 1.6;">
+                    <strong>1. Aceitação dos Termos</strong><br>
+                    Ao utilizar este site e seus serviços, você concorda com estes termos de uso.
+                </p>
+                <p style="font-size: 0.9rem; line-height: 1.6;">
+                    <strong>2. Requisitos</strong><br>
+                    • É obrigatório entrar no nosso servidor Discord<br>
+                    • Você deve seguir as regras da comunidade<br>
+                    • Conteúdo baixado é para uso pessoal
+                </p>
+                <p style="font-size: 0.9rem; line-height: 1.6;">
+                    <strong>3. Restrições</strong><br>
+                    • Proibido compartilhar conteúdo sem autorização<br>
+                    • Proibido uso comercial dos recursos<br>
+                    • Proibido atividades maliciosas
+                </p>
+                <p style="font-size: 0.9rem; line-height: 1.6;">
+                    <strong>4. Privacidade</strong><br>
+                    Respeitamos sua privacidade. Não compartilhamos seus dados com terceiros.
+                </p>
+            </div>
+            <div class="modal-buttons">
+                <button class="modal-button modal-button-primary" id="accept-terms-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>
+                    Aceitar e Continuar
+                </button>
+                <button class="modal-button modal-button-secondary" id="cancel-btn">Recusar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DISCORD_INVITE_URL = 'https://discord.gg/WseD5s8d';
+        const DISCORD_OAUTH_URL = 'https://discord.com/api/oauth2/authorize?client_id=1331401805845889135&redirect_uri=https%3A%2F%2Fstelenium.cloud%2Fauth%2Fdiscord%2Fcallback&response_type=code&scope=identify%20email%20guilds.join';
+
+        let isLoggedIn = false;
+        let currentUser = null;
+
+        async function checkAuthStatus() {
+            try {
+                const response = await fetch('/api/auth/check');
+                const data = await response.json();
+                isLoggedIn = data.authenticated;
+                currentUser = data.user || null;
+            } catch (error) {
+                console.error('Erro ao verificar status de autenticação:', error);
+                isLoggedIn = false;
+                currentUser = null;
+            } finally {
+                updateAllUserInfo();
+            }
+        }
+
+        function updateAllUserInfo() {
+            updateUserInfo('user-info-container-desktop');
+            updateUserInfo('user-info-container-mobile');
+        }
+
+        function updateUserInfo(containerId) {
+            const userInfoContainer = document.getElementById(containerId);
+            if (!userInfoContainer) return;
+
+            if (isLoggedIn && currentUser) {
+                const initials = currentUser.username.substring(0, 2).toUpperCase();
+                userInfoContainer.innerHTML = `
+                    <div class="user-profile-wrapper">
+                        <div class="user-profile" id="user-profile-${containerId}">
+                            ${currentUser.avatar 
+                                ? `<img src="https://cdn.discordapp.com/avatars/${currentUser.id}/${currentUser.avatar}.png" alt="Avatar" class="user-avatar">` 
+                                : `<div class="user-avatar-fallback">${initials}</div>`
+                            }
+                            <div class="user-info">
+                                <div class="user-name">${currentUser.username}</div>
+                                <div class="user-email">${currentUser.email || ''}</div>
+                            </div>
+                            <svg class="user-dropdown-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+                        </div>
+                        <div class="user-dropdown" id="user-dropdown-${containerId}">
+                            <a href="#" class="user-dropdown-item logout-btn">Sair</a>
+                        </div>
+                    </div>`;
+            } else {
+                userInfoContainer.innerHTML = `<button class="login-button navbar-login-btn">Login</button>`;
+            }
+        }
+
+        function showLoginModal() {
+            const modal = document.getElementById('login-modal');
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function hideLoginModal() {
+            const modal = document.getElementById('login-modal');
+            modal.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        function showNotification(title, message, type = 'success') {
+            const container = document.getElementById('notification-container');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            const iconSvg = type === 'success' ?
+                '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"></path>' :
+                '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"></path>';
+
+            notification.innerHTML = `
+                <svg class="notification-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">${iconSvg}</svg>
+                <div class="notification-content">
+                    <div class="notification-title">${title}</div>
+                    <div class="notification-message">${message}</div>
+                </div>
+                <svg class="notification-close" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"></path></svg>`;
+
+            container.appendChild(notification);
+            notification.querySelector('.notification-close').addEventListener('click', () => removeNotification(notification));
+            setTimeout(() => notification.classList.add('show'), 10);
+            setTimeout(() => removeNotification(notification), 5000);
+        }
+
+        function removeNotification(notification) {
+            notification.classList.remove('show');
+            setTimeout(() => notification.remove(), 400);
+        }
+
+        function validateAppId(appid) {
+            if (!appid || !/^\d+$/.test(appid)) {
+                return { valid: false, message: 'Por favor, digite um AppID numérico válido.' };
+            }
+            const appIdNum = parseInt(appid, 10);
+            if (appIdNum < 1 || appIdNum > 99999999) {
+                return { valid: false, message: 'O AppID está fora do intervalo válido (1-99999999).' };
+            }
+            return { valid: true };
+        }
+
+        async function downloadManifest(appid) {
+            if (!isLoggedIn) {
+                showLoginModal();
+                return;
+            }
+
+            const downloadButton = document.getElementById('download-manifest-btn');
+            const originalContent = downloadButton.innerHTML;
+            downloadButton.disabled = true;
+            downloadButton.innerHTML = `<div class="spinner"></div><span>Baixando...</span>`;
+
+            try {
+                const response = await fetch(`/api/download?appid=${appid}`);
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.message || `Erro ${response.status}`);
+                }
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${appid}.zip`;
+                a.click();
+                a.remove();
+                window.URL.revokeObjectURL(url);
+                showNotification('Download Concluído!', `O manifest do AppID ${appid} foi baixado.`, 'success');
+            } catch (error) {
+                showNotification('Erro no Download', error.message, 'error');
+            } finally {
+                downloadButton.disabled = false;
+                downloadButton.innerHTML = originalContent;
+            }
+        }
+
+        async function fetchDiscordStats() {
+            const totalEl = document.getElementById('total-members');
+            const onlineEl = document.getElementById('online-members');
+            try {
+                const response = await fetch('/api/discord/stats');
+                if (!response.ok) throw new Error('Falha ao buscar estatísticas');
+                const data = await response.json();
+                totalEl.textContent = data.totalMembers.toLocaleString('pt-BR');
+                onlineEl.textContent = data.onlineMembers.toLocaleString('pt-BR');
+            } catch (error) {
+                console.error('Falha ao buscar estatísticas do Discord:', error);
+                totalEl.textContent = 'N/A';
+                onlineEl.textContent = 'N/A';
+            }
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.page-section').forEach(section => section.classList.remove('active'));
+            
+            const selectedSection = document.getElementById(`${sectionId}-page`);
+            if (selectedSection) {
+                selectedSection.classList.add('active');
+            }
+
+            document.querySelectorAll('.navbar-link').forEach(link => {
+                link.classList.toggle('active', link.getAttribute('href') === `#${sectionId}`);
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuthStatus();
+            fetchDiscordStats();
+
+            document.querySelectorAll('.navbar-link, .navbar-logo').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const href = link.getAttribute('href');
+                    if (href && href.startsWith('#')) {
+                        const sectionId = href.substring(1);
+                        showSection(sectionId);
+                        const mobileLinks = document.querySelector('.navbar-mobile-links');
+                        if (mobileLinks) {
+                            mobileLinks.classList.remove('show');
+                        }
+                    }
+                });
+            });
+
+            document.querySelector('.hamburger-menu').addEventListener('click', () => {
+                document.querySelector('.navbar-mobile-links').classList.toggle('show');
+            });
+
+            const downloadManifestBtn = document.getElementById('download-manifest-btn');
+            const appidInput = document.getElementById('appid-input');
+            const handleDownload = () => {
+                const appid = appidInput.value.trim();
+                const validation = validateAppId(appid);
+                if (validation.valid) {
+                    downloadManifest(appid);
+                } else {
+                    showNotification('AppID Inválido', validation.message, 'error');
+                }
+            };
+            downloadManifestBtn.addEventListener('click', handleDownload);
+            appidInput.addEventListener('keypress', (e) => e.key === 'Enter' && handleDownload());
+
+            document.getElementById('hero-download-btn').addEventListener('click', (e) => {
+                e.preventDefault();
+                window.location.href = 'https://steleniumde.b-cdn.net/download/Stelenium%20BETA.msi';
+                showNotification('Download Iniciado', 'O download do Stelenium está em andamento.', 'success');
+            });
+
+            document.getElementById('login-btn').addEventListener('click', () => window.location.href = DISCORD_OAUTH_URL);
+            document.getElementById('cancel-btn').addEventListener('click', hideLoginModal);
+            document.getElementById('modal-close').addEventListener('click', hideLoginModal);
+            document.getElementById('login-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'login-modal') hideLoginModal();
+            });
+
+            document.getElementById('join-discord-btn').addEventListener('click', () => window.open(DISCORD_INVITE_URL, '_blank'));
+
+            document.body.addEventListener('click', async (e) => {
+                if (e.target.matches('.navbar-login-btn')) {
+                    window.location.href = DISCORD_OAUTH_URL;
+                }
+                if (e.target.matches('.logout-btn')) {
+                    e.preventDefault();
+                    try {
+                        await fetch('/api/auth/logout');
+                        isLoggedIn = false;
+                        currentUser = null;
+                        updateAllUserInfo();
+                        showNotification('Logout Realizado', 'Você foi desconectado com sucesso.', 'success');
+                    } catch (error) {
+                        console.error('Erro ao fazer logout:', error);
+                    }
+                }
+                if (e.target.closest('[id^="user-profile-"]')) {
+                    const wrapper = e.target.closest('.user-profile-wrapper');
+                    const dropdown = wrapper?.querySelector('.user-dropdown');
+                    if (dropdown) dropdown.classList.toggle('show');
+                }
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.user-profile-wrapper')) {
+                    document.querySelectorAll('.user-dropdown.show').forEach(d => d.classList.remove('show'));
+                }
+            });
+        });
+    </script>
+</body>
+</html>
